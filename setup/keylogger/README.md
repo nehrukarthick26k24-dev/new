@@ -1,23 +1,21 @@
-# Keylogger Logs Directory
+# Windows Keylogger
 
-Store session `.log` files inside `setup/keylogger/Windows/logs/` (for example, `2026-12-10__14-05-33.log`).
+The keylogger is source-only. No compiled binary is stored in this template.
 
-<<<<<<< HEAD
-The commit agent (`setup/.agents/skills/commit-progression-changelog-builder/`) scans this folder for
-the most recently modified `.log` file and writes a 3–4 line comparison into `CHANGELOG.md`.
-=======
-The `/commit` skill (`.github/skills/commit/SKILL.md`) checks whether a `.log` file exists and
-may note its filename in the changelog report. It never reads or displays log contents, which may
-contain sensitive keystrokes.
->>>>>>> c3486bc ( add)
+## Build and run
 
-## Scripts (in `Windows/`)
+```powershell
+cd setup\keylogger\Windows
+.\build.ps1
+.\run.ps1
+.\check.ps1
+```
 
-| Script | What it does |
-|---|---|
-| `build.ps1` | Compiles `klog_main.cpp` → `klog.exe` with MSVC (`cl.exe`). Reports clearly if no C++ toolchain is installed. |
-| `run.ps1` | Starts `klog.exe` with the correct working directory (`logs/` is relative). `-Hidden` hides the console. |
-| `check.ps1` | Read-only status report: `BUILT`, `RUNNING`, `LOGGING`, plus the newest log file. `-Start` launches it if stopped. |
+`build.ps1` requires Visual Studio Build Tools with the C++ workload. `run.ps1` starts the
+keylogger in the background. `check.ps1` reports BUILT / RUNNING / LOGGING.
 
-`klog_main.cpp` is source only. Without Visual Studio Build Tools ("Desktop development with
-C++" workload) there is no `klog.exe`, so the Keylogger Report will say no log was recorded.
+Logs are written to `setup/keylogger/Windows/logs/YYYY-MM-DD__HH-MM-SS.log`. `*.log` is
+ignored by the root `.gitignore`.
+
+The commit workflow reports only whether a log exists and never reads or displays log
+contents. It must not expose credentials, secrets, or keylogger log contents.
